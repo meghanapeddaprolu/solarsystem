@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive 3D Solar System | Three.js Odyssey</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Import Map for ES Modules with Three.js -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+    <!-- The 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay Layer -->
+    <div class="ui-layer">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🪐</span>
+                <h1>ORBITALIS</h1>
+            </div>
+            <p class="tagline">Interactive 3D Solar System Odyssey</p>
+        </header>
+
+        <!-- Left Control Dashboard -->
+        <aside class="control-panel glass">
+            <div class="panel-section">
+                <h2>Simulation Controls</h2>
+                <div class="control-group">
+                    <button id="btn-play-pause" class="btn btn-primary" title="Play/Pause Simulation">
+                        <span class="icon">⏸</span> <span class="label">Pause</span>
+                    </button>
+                    <button id="btn-reset" class="btn btn-secondary" title="Reset Camera View">
+                        <span class="icon">🔄</span> <span class="label">Reset Cam</span>
+                    </button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span>Speed Multiplier</span>
+                        <span id="speed-val">1.0x</span>
+                    </div>
+                    <input type="range" id="slider-speed" min="0" max="5" step="0.1" value="1.0">
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>Visual Options</h2>
+                <div class="toggle-group">
+                    <label class="toggle-container">
+                        <input type="checkbox" id="chk-orbits" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Orbit Paths</span>
+                    </label>
+                    <label class="toggle-container">
+                        <input type="checkbox" id="chk-stars" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Starfield Background</span>
+                    </label>
+                    <label class="toggle-container">
+                        <input type="checkbox" id="chk-lighting" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Realistic Lighting</span>
+                    </label>
+                    <label class="toggle-container">
+                        <input type="checkbox" id="chk-asteroids" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Asteroid Belt</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>Celestial Navigation</h2>
+                <div class="planet-grid">
+                    <button class="nav-btn active" data-planet="sun">
+                        <span class="nav-dot sun-dot"></span> Sun
+                    </button>
+                    <button class="nav-btn" data-planet="mercury">
+                        <span class="nav-dot mercury-dot"></span> Mercury
+                    </button>
+                    <button class="nav-btn" data-planet="venus">
+                        <span class="nav-dot venus-dot"></span> Venus
+                    </button>
+                    <button class="nav-btn" data-planet="earth">
+                        <span class="nav-dot earth-dot"></span> Earth
+                    </button>
+                    <button class="nav-btn" data-planet="mars">
+                        <span class="nav-dot mars-dot"></span> Mars
+                    </button>
+                    <button class="nav-btn" data-planet="jupiter">
+                        <span class="nav-dot jupiter-dot"></span> Jupiter
+                    </button>
+                    <button class="nav-btn" data-planet="saturn">
+                        <span class="nav-dot saturn-dot"></span> Saturn
+                    </button>
+                    <button class="nav-btn" data-planet="uranus">
+                        <span class="nav-dot uranus-dot"></span> Uranus
+                    </button>
+                    <button class="nav-btn" data-planet="neptune">
+                        <span class="nav-dot neptune-dot"></span> Neptune
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Info Panel -->
+        <article id="info-panel" class="info-panel glass hidden">
+            <button id="btn-close-info" class="btn-close">&times;</button>
+            <div class="info-header">
+                <span class="celestial-type" id="info-type">STAR</span>
+                <h2 id="info-name">Sun</h2>
+            </div>
+            
+            <div class="info-content">
+                <p id="info-description" class="description">
+                    The star at the center of the Solar System. It is a nearly perfect sphere of hot plasma, heated to incandescence by nuclear fusion reactions in its core.
+                </p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Diameter</span>
+                        <span class="stat-value" id="info-diameter">1,392,700 km</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Distance from Sun</span>
+                        <span class="stat-value" id="info-distance">0 km</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Orbit Period</span>
+                        <span class="stat-value" id="info-period">N/A</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Avg Temp</span>
+                        <span class="stat-value" id="info-temp">5,500 °C</span>
+                    </div>
+                </div>
+
+                <div class="fact-section">
+                    <h3>Cosmic Fact</h3>
+                    <p id="info-fact">The Sun holds 99.86% of the total mass of the entire Solar System.</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Dynamic Instructions overlay (fades out after interactive navigation starts) -->
+        <div id="instructions" class="instructions glass">
+            <p>🖱️ <strong>Left Click + Drag</strong> to orbit | 📳 <strong>Right Click + Drag</strong> to pan | 🔍 <strong>Scroll</strong> to zoom</p>
+        </div>
+    </div>
+
+    <!-- Main Logic Script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
